@@ -585,6 +585,45 @@ window.PROJECTS = [
     ],
   },
   {
+    title: 'Qdoba', cat: 'Motion — Brand spot', img: 'qdoba/still-badge.webp',
+    cover: { video: 'qdoba/spot.mp4', poster: 'qdoba/spot-poster.webp', w: 1280, h: 720, caption: 'The finished spot, 13 seconds.' },
+    summary: "A 13-second motion spot for Qdoba: a lucha libre and street-sign collage that cuts to fresh ingredients and lands on the Q.",
+    facts: [
+      ['Program', 'New Media Design, RIT'],
+      ['When', 'Fall 2025'],
+      ['Length', '13 seconds, 16:9'],
+      ['Frames', 'Adobe Illustrator'],
+    ],
+    sections: [
+      {
+        title: 'Style Frames',
+        take: "I set the look before animating anything: lucha libre collage, then flat, hand-drawn food on bold colour.",
+        body: ["Seven frames in Illustrator tried both directions side by side. The collages layer luchador masks, vintage photos and pattern in heavy, overprinted colour; the food frames put a taco, a burrito and nachos under a stacked QDOBA wordmark on blue, purple and green."],
+        cols: 3,
+        images: [
+          { src: 'qdoba/frame-1.webp', w: 1920, h: 1080, caption: 'Collage.' },
+          { src: 'qdoba/frame-2.webp', w: 1920, h: 1080, caption: 'Luchador, mid-air.' },
+          { src: 'qdoba/frame-7.webp', w: 1920, h: 1080, caption: 'Masks.' },
+          { src: 'qdoba/frame-3.webp', w: 1920, h: 1080, caption: 'Taco.' },
+          { src: 'qdoba/frame-4.webp', w: 1920, h: 1080, caption: 'Burrito.' },
+          { src: 'qdoba/frame-5.webp', w: 1920, h: 1080, caption: 'Nachos.' },
+        ],
+      },
+      {
+        title: 'The Spot',
+        take: "From collage to logo in thirteen seconds: a luchador walks out, the ingredients take over, and the Q lands.",
+        body: ["The spot opens on a dense collage of masks, street signs and food, then follows a cut-out luchador out of a gym doorway with a Qdoba bag. His order drops into a field of fresh ingredients, where the Q frames a burrito, a storefront and a bowl. A “Mexican inspired, fresh ingredients” badge spins around it, then the letters build out to the full Qdoba Mexican Eats logo."],
+        cols: 2,
+        images: [
+          { src: 'qdoba/still-collage.webp', w: 1600, h: 900, caption: 'Opening collage.' },
+          { src: 'qdoba/still-luchador.webp', w: 1600, h: 900, caption: 'The luchador heads out with his order.' },
+          { src: 'qdoba/still-storefront.webp', w: 1600, h: 900, caption: 'The Q frames a storefront over the ingredients.' },
+          { src: 'qdoba/still-badge.webp', w: 1600, h: 900, caption: 'Mexican inspired, fresh ingredients.' },
+        ],
+      },
+    ],
+  },
+  {
     title: 'Bacteria Per Pixel', cat: 'Generative — Speculative screen', img: 'bacteria-per-pixel.webp',
     cover: { src: 'bacteria/final-biofilm.webp', w: 900, h: 1600, caption: 'The final render: a biofilm with real bacterial data layered beneath the surface.' },
     summary: "How many living things does it take to make a screen? A speculative display grown as a biofilm, worked out to roughly 7,170 bacteria per pixel at 300 DPI.",
