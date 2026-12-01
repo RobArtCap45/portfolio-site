@@ -349,38 +349,95 @@ window.PROJECTS = [
   },
   {
     title: 'Digital ID', cat: 'UX/UI — Mobile app', img: 'digital-id.webp', fit: 'contain',
-    summary: "A digital driver's licence for the phone.",
+    cover: { src: 'digital-id/cover.webp', w: 1855, h: 932, caption: 'Splash, ID, age verify and barcode: the four screens of the final app.' },
+    summary: "A digital driver's licence for Connecticut: secure, glanceable on a phone, and branded for the state.",
     facts: [
-      ['Tabs', 'ID, barcode, age check'],
+      ['Course', 'NMDE 301, RIT'],
+      ['When', '2026'],
+      ['Screens', 'Splash, ID, barcode, age verify'],
+      ['Photo', 'Model photo by Bohdan Tar on Unsplash'],
     ],
     sections: [
       {
-        title: 'Research',
-        body: [{ ph: 'Research text: who uses it, where, and what a physical licence gets wrong.' }],
-        images: [{ ph: 'Research / existing licences', ratio: '16/9' }],
-      },
-      {
-        title: 'Hierarchy', layout: 'split',
-        body: ["The holder's photo and name lead the screen, with licence number, class, restrictions, and endorsements grouped underneath, then personal details and signature."],
-        images: [{ ph: 'ID screen', ratio: '9/16' }],
-      },
-      {
-        title: 'Three Tabs', cols: 3,
-        items: [
-          ['ID', "The licence itself."],
-          ['Barcode', "A scannable barcode."],
-          ['Age check', "Age verification."],
+        title: 'Problem',
+        take: "A plastic ID can be lost, stolen, damaged or left at home, and checking one is slow and done by hand.",
+        body: [
+          "It also hands over everything printed on it, every time. In a digital-first world, the card in your wallet feels disconnected from how we actually live.",
+          "The goal was a secure, accessible ID for the phone that looks like it belongs to Connecticut, with a clear structure and hierarchy so anyone can read it at a glance.",
         ],
-        images: [{ ph: 'ID tab', ratio: '9/16' }, { ph: 'Barcode tab', ratio: '9/16' }, { ph: 'Age verification tab', ratio: '9/16' }],
       },
       {
-        title: 'Final Design', layout: 'media-first',
-        images: [{ ph: 'Final screens', ratio: '16/9' }],
-        body: [{ ph: 'Final design text.' }],
+        title: 'Research',
+        take: "I looked at the digital IDs states already ship to see what holds up.",
+        items: [
+          ['Virginia', "Borrows the Apple Wallet look, but the style feels dated."],
+          ['Georgia', "Modern, built from vectors, with branding that stays consistent."],
+          ['New York', "A little dated, but the branding is consistent and fits the state."],
+        ],
+        images: [{ src: 'digital-id/research.webp', w: 2000, h: 618, caption: 'Virginia, Georgia and New York digital IDs. Images: each state\'s DMV, and Times Union.' }],
+      },
+      {
+        title: 'Sketches and Wireframes',
+        take: "On paper I settled what the ID has to show, then wired the flow from Face ID login to the profile.",
+        body: ["The sketches mapped the pieces: a branded logo and background, the photo, ID number, signature for authenticity, and the less important details tucked away for age checks. The wireframes turned that into two screens: a splash where you log in with Face ID over a slow shape animation, and a profile where you can expand the code or scroll for more."],
+        cols: 2,
+        images: [
+          { src: 'digital-id/sketches.webp', w: 1536, h: 1104, caption: 'Sketches of the ID and the splash screen.' },
+          { src: 'digital-id/wireframes.webp', w: 1344, h: 1232, caption: 'Wireframes: splash and profile.' },
+        ],
+      },
+      {
+        title: 'Two Directions',
+        take: "I designed two brands for Connecticut and kept the sharper, more modern one.",
+        items: [
+          ['Quinnehtukqut', "From the Algonquian name meaning “long tidal river”: organic, bubbly shapes in cool, natural colours."],
+          ['Stickies', "Vintage branding from Connecticut businesses, layered colours and bold type, made modern and friendly with sharp, blocky shapes."],
+        ],
+        cols: 2,
+        images: [
+          { src: 'digital-id/design-organic.webp', w: 1568, h: 1520, caption: 'Direction one: smooth, organic shapes. The signature clashed with the UI.' },
+          { src: 'digital-id/design-blocky.webp', w: 1632, h: 1552, caption: 'Direction two: blocky shapes, the one I carried forward.' },
+        ],
+      },
+      {
+        title: 'Iterating',
+        take: "Each round fixed what the last one got wrong: first the layout, then the colours, then the logo.",
+        body: ["The first round put everything up front, but the hierarchy was muddled and the branding pulled focus from the details. The second simplified the layout, cut the nav bar to three tabs and moved the age badge beside the photo, but the colours still clashed. The final round revised the palette, carried more of the brand through, and made every detail readable at a glance."],
+        cols: 2,
+        images: [
+          { src: 'digital-id/iteration-1.webp', w: 1792, h: 1216, caption: 'Round one: splash screen, full view, and the scrolled view.' },
+          { src: 'digital-id/iteration-2.webp', w: 1600, h: 1488, caption: 'Round two: a simpler layout and a three-tab nav bar.' },
+        ],
+      },
+      {
+        title: 'The Logo', layout: 'split',
+        take: "A leaf, then a shield, then the letters CT built from the same blocks as the interface.",
+        body: ["The leaf stood for Connecticut's forests and parks and the shield for its strong communities, but the letters fit the system best: the blocky forms spell out “CT” and line up with the geometric pattern behind them."],
+        images: [{ src: 'digital-id/logo.webp', w: 1216, h: 1008, caption: 'Logo explorations, from the leaf and shield to the CT letters.' }],
+      },
+      {
+        title: 'Final Design',
+        take: "Three tabs, each showing only what that moment needs.",
+        items: [
+          ['ID', "Every detail at once, in an easy-to-read layout."],
+          ['Barcode', "Lets authorised systems scan and check the ID in real time."],
+          ['Age verify', "Proves your age without showing anything else."],
+        ],
+        cols: 4,
+        images: [
+          { src: 'digital-id/splash.webp', w: 430, h: 932, caption: 'Splash: the CT logo over the geometric pattern.' },
+          { src: 'digital-id/id.webp', w: 430, h: 932, caption: 'ID' },
+          { src: 'digital-id/age.webp', w: 430, h: 932, caption: 'Age verify' },
+          { src: 'digital-id/barcode.webp', w: 430, h: 932, caption: 'Barcode' },
+        ],
       },
       {
         title: 'Reflection',
-        body: [{ ph: 'Reflection text.' }],
+        take: "It was the closest I've come to designing for a client.",
+        body: [
+          "I made a professional UI, built a brand, and iterated a lot, taking in other people's views of my ideas along the way.",
+          "Knowing something could be better made the process harder, but it made me think more. It's one of the most thought-out projects I've done, and I'm proud of it.",
+        ],
       },
     ],
   },
