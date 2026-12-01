@@ -32,6 +32,8 @@
 <head>
 <meta charset="utf-8">
 <title>Dimensional Etch</title>
+<!-- EMBED: set before anything paints, so the "Choose your liquid" screen never flashes while three.js downloads -->
+<script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@200..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>

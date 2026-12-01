@@ -609,7 +609,8 @@
     const wide = matchMedia('(min-width: 1001px)');
     let sentZoom = -1, sentPause = null;
     const workTitle = document.querySelector('#work .sec-title');
-    fr.addEventListener('load', () => { sentZoom = -1; sentPause = null; });   // resend both once it's listening
+    let shown = 0, ready = false;   // the Etch stays invisible until its page has loaded, then fades in
+    fr.addEventListener('load', () => { sentZoom = -1; sentPause = null; ready = true; });   // resend both once it's listening
     (function follow() {
       const settle = smooth(0, 1, introP), dive = smooth(0, 1, heroProgress);
       const scale = lerp(wide.matches ? 1.6 : 1.3, wide.matches ? 1.18 : 1.05, settle);
@@ -621,7 +622,8 @@
       // bleed into the work wall, fading out as its title climbs from the bottom of the screen to the top quarter
       const titleTop = workTitle.getBoundingClientRect().top;
       const fade = smooth(innerHeight * 0.25, innerHeight * 0.95, titleTop);
-      fr.style.opacity = fade.toFixed(3);
+      shown = ready ? Math.min(1, shown + (REDUCED ? 1 : 0.06)) : 0;
+      fr.style.opacity = (fade * shown).toFixed(3);
       const hidden = fade < 0.01;
       if (hidden !== sentPause && fr.contentWindow) {   // stop drawing while it can't be seen
         fr.style.visibility = hidden ? 'hidden' : '';
