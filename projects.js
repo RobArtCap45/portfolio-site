@@ -722,7 +722,6 @@ window.PROJECTS = [
         images: [{ ph: 'Box design (coming soon)', ratio: '16/9' }],
       },
     ],
-    tag: 'WIP: remaining suits + box design in progress',
   },
 ];
 
