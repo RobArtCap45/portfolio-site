@@ -794,8 +794,10 @@
     }
   }
 
-  document.getElementById('work-count').textContent = `(${String(PROJECTS.length).padStart(2, '0')})`;
-  document.getElementById('work-range').textContent = `001 — ${pad3(PROJECTS.length)}`;
+  const SMALL = window.SMALL_WORKS || [];
+  const TOTAL = PROJECTS.length + SMALL.length;
+  document.getElementById('work-count').textContent = `(${String(TOTAL).padStart(2, '0')})`;
+  document.getElementById('work-range').textContent = `001 — ${pad3(TOTAL)}`;
   wall.style.setProperty('--cols', Math.min(PROJECTS.length, 3));
   const cards = [];
   PROJECTS.forEach((p, i) => {
@@ -825,10 +827,43 @@
     card.addEventListener('pointerenter', () => { tagEl.textContent = `Open ${pad3(i + 1)} ↗`; tagEl.classList.add('on'); });
     card.addEventListener('pointerleave', () => tagEl.classList.remove('on'));
   });
+  // small works join the wall after the case studies: same poster, a "Small work" tag, and a click
+  // opens them large (small-works.js) instead of a case study
+  const smallCards = SMALL.map((w, j) => {
+    const n = PROJECTS.length + j + 1, kind = w.kind || 'Small work';
+    const card = document.createElement('article');
+    card.className = 'card card--small';
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', `View ${w.title}`);
+    card.innerHTML = `
+      <div class="card-poster">
+        <canvas aria-hidden="true"></canvas>
+        <span class="pf pf-name micro">Robert Capron</span>
+        <span class="pf pf-num micro num">${pad3(n)}</span>
+        <span class="pf pf-vert micro vert">Small work — ${kind}</span>
+        <span class="pf pf-tag micro">Small work</span>
+      </div>
+      <div class="card-meta">
+        <h3></h3>
+        <span class="micro"></span>
+      </div>`;
+    card.querySelector('h3').textContent = w.title;
+    card.querySelector('.card-meta .micro').textContent = kind;
+    wall.appendChild(card);
+    new HalftonePoster(card, { img: w.src });
+    const open = () => { tagEl.classList.remove('on'); if (window.smallWorks) window.smallWorks.open(j); };
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    card.addEventListener('pointerenter', () => { tagEl.textContent = `View ${pad3(n)} ↗`; tagEl.classList.add('on'); });
+    card.addEventListener('pointerleave', () => tagEl.classList.remove('on'));
+    return card;
+  });
   // posters and section headers step in as they scroll into view; a row's posters one after another
   if (window.motion) {
     window.motion.reveal(document.querySelectorAll('#work .sec-bar, #work .sec-title, #about .sec-bar, #about .about-text > *'));
-    for (let k = 0; k < cards.length; k += 3) window.motion.reveal(cards.slice(k, k + 3), null, 90);
+    const all = cards.concat(smallCards);
+    for (let k = 0; k < all.length; k += 3) window.motion.reveal(all.slice(k, k + 3), null, 90);
   }
 
   // ── CASE STUDY — built by case.js; the circle grows out of the clicked poster ──
