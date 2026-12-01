@@ -1,7 +1,5 @@
-// Robert Capron — motion layer, shared by every page: smooth scrolling (Lenis), a trailing
-// cursor, and quick reveals as things scroll into view. Everything runs on one requestAnimationFrame
-// loop, at the display's own rate. Reduced motion → native scrolling, no reveals, a cursor that
-// doesn't trail.
+// Robert Capron — motion layer, shared by every page: smooth scrolling (Lenis) and quick reveals
+// as things scroll into view. Reduced motion → native scrolling, no reveals.
 //
 //   window.motion.setScroll(y)        jump the page (keeps Lenis in sync)
 //   window.motion.shiftScroll(dy)     move the page by dy without losing an in-flight smooth scroll
@@ -9,7 +7,6 @@
 //   window.motion.pause() / resume()  stop page scrolling while a full-screen sheet is open
 (() => {
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const root = document.documentElement;
 
   // ── SMOOTH SCROLL ──
@@ -71,63 +68,9 @@
     };
   }
 
-  // ── CURSOR — a pixel that follows closely and a ring that trails it ──
-  // The ring grows over anything clickable and shows a word when the target has data-cursor.
-  const tag = document.getElementById('tag');   // the long-label tag (stickers etc.) rides with the ring
-  let cur = null;
-  if (FINE) {
-    cur = document.createElement('div');
-    cur.id = 'cursor';
-    cur.setAttribute('aria-hidden', 'true');
-    cur.innerHTML = '<div class="cur-ring"><span class="cur-label"></span></div><div class="cur-dot"></div>';
-    document.body.appendChild(cur);
-    root.classList.add('has-cursor');
-  }
-  const ring = cur && cur.querySelector('.cur-ring'), dot = cur && cur.querySelector('.cur-dot'), label = cur && cur.querySelector('.cur-label');
-  const p = { x: innerWidth / 2, y: innerHeight / 2 }, r = { ...p }, d = { ...p };
-  let shown = false, hoverEl = null;
-  const HOVER = 'a, button, [role="button"], label, summary, select, .card, .sw-item';
-
-  if (cur) {
-    addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      p.x = e.clientX; p.y = e.clientY;
-      if (!shown) { shown = true; r.x = d.x = p.x; r.y = d.y = p.y; cur.classList.add('on'); }
-    }, { passive: true });
-    // leaving the window (or moving into an iframe, which has its own cursor) hides it
-    document.addEventListener('mouseout', e => { if (!e.relatedTarget) { shown = false; cur.classList.remove('on'); } });
-    addEventListener('blur', () => { shown = false; cur.classList.remove('on'); });
-    addEventListener('pointerdown', () => cur.classList.add('down'));
-    addEventListener('pointerup', () => cur.classList.remove('down'));
-    document.addEventListener('pointerover', e => {
-      const el = e.target.closest && e.target.closest(HOVER);
-      if (el === hoverEl) return;
-      hoverEl = el;
-      const word = el && el.dataset.cursor;
-      cur.classList.toggle('hover', !!el);
-      cur.classList.toggle('labelled', !!word);
-      label.textContent = word || '';
-    });
-    // text fields keep the real I-beam
-    document.addEventListener('focusin', e => { if (e.target.matches('input, textarea, select')) cur.classList.add('typing'); });
-    document.addEventListener('focusout', () => cur.classList.remove('typing'));
-  }
-
   // ── ONE LOOP ──
-  let last = performance.now();
-  (function frame(now) {
-    requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (lenis) lenis.raf(now);
-    if (!cur || !shown) return;
-    // frame-rate independent easing: the dot nearly sticks to the pointer, the ring trails
-    const kd = REDUCED ? 1 : 1 - Math.pow(1e-9, dt), kr = REDUCED ? 1 : 1 - Math.pow(1e-4, dt);
-    d.x += (p.x - d.x) * kd; d.y += (p.y - d.y) * kd;
-    r.x += (p.x - r.x) * kr; r.y += (p.y - r.y) * kr;
-    dot.style.transform = `translate3d(${d.x}px, ${d.y}px, 0)`;
-    ring.style.transform = `translate3d(${r.x}px, ${r.y}px, 0)`;
-    if (tag) tag.style.transform = `translate3d(${r.x + 26}px, ${r.y + 22}px, 0)`;
-  })(last);
-  // the long-label tag follows the raw pointer when there's no custom cursor
-  if (tag && !cur) addEventListener('pointermove', e => { tag.style.transform = `translate(${e.clientX + 14}px, ${e.clientY + 14}px)`; }, { passive: true });
+  if (lenis) requestAnimationFrame(function frame(now) { lenis.raf(now); requestAnimationFrame(frame); });
+  // the floating label tag (posters, stickers) follows the pointer
+  const tag = document.getElementById('tag');
+  if (tag) addEventListener('pointermove', e => { tag.style.transform = `translate(${e.clientX + 14}px, ${e.clientY + 14}px)`; }, { passive: true });
 })();

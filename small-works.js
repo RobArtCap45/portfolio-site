@@ -16,7 +16,6 @@
   const items = WORKS.map((w, i) => {
     const b = make('button', 'sw-item');
     b.type = 'button';
-    b.dataset.cursor = 'View';
     b.setAttribute('aria-label', `View ${w.title}`);
     const img = make('img');
     img.src = w.src; img.alt = w.alt || w.title; img.loading = 'lazy'; img.decoding = 'async';
@@ -25,6 +24,11 @@
     cap.append(make('span', 'sw-title', w.title), make('span', 'sw-meta micro', meta(w)));
     b.append(img, cap);
     b.addEventListener('click', () => open(i));
+    const tag = document.getElementById('tag');
+    if (tag) {
+      b.addEventListener('pointerenter', () => { tag.textContent = 'View ↗'; tag.classList.add('on'); });
+      b.addEventListener('pointerleave', () => tag.classList.remove('on'));
+    }
     grid.appendChild(b);
     return b;
   });
@@ -37,8 +41,8 @@
   box.setAttribute('aria-hidden', 'true'); box.setAttribute('data-lenis-prevent', '');
   box.innerHTML = `
     <button class="sw-close micro" type="button">Close <span aria-hidden="true">(esc)</span></button>
-    <button class="sw-prev" type="button" aria-label="Previous piece" data-cursor="Prev">←</button>
-    <button class="sw-next" type="button" aria-label="Next piece" data-cursor="Next">→</button>
+    <button class="sw-prev" type="button" aria-label="Previous piece">←</button>
+    <button class="sw-next" type="button" aria-label="Next piece">→</button>
     <figure class="sw-fig">
       <div class="sw-stage"><img class="sw-img" alt=""></div>
       <figcaption>
@@ -69,6 +73,7 @@
   }
   function open(i) {
     lastFocus = document.activeElement;
+    const tag = document.getElementById('tag'); if (tag) tag.classList.remove('on');
     show(i);
     box.setAttribute('aria-hidden', 'false');
     box.classList.add('open');

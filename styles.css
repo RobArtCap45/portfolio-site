@@ -576,31 +576,6 @@ html.lenis { scroll-behavior: auto !important; }   /* Lenis eases the scroll its
       transition: opacity 0.5s cubic-bezier(.2,.8,.2,1) var(--rv-d, 0ms), transform 0.6s cubic-bezier(.2,.8,.2,1) var(--rv-d, 0ms); }
 .rv.rv-in { opacity: 1; transform: none; }
 
-/* ── CURSOR — a pixel that sticks to the pointer and a ring that trails it (motion.js) ── */
-html.has-cursor, html.has-cursor * { cursor: none !important; }
-html.has-cursor input, html.has-cursor textarea, html.has-cursor [contenteditable] { cursor: text !important; }
-#cursor { position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
-#cursor.on { opacity: 1; }
-#cursor.typing { opacity: 0; }
-.cur-ring, .cur-dot { position: fixed; left: 0; top: 0; will-change: transform; }
-.cur-ring::before {
-  content: ''; position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%;
-  border: 1.5px solid var(--swirl); background: rgba(107,143,255,0);
-  transition: transform 0.35s cubic-bezier(.2,.8,.2,1), background 0.25s, border-color 0.25s;
-}
-.cur-dot::before { content: ''; position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; background: var(--swirl); transition: transform 0.25s cubic-bezier(.2,.8,.2,1); }
-#cursor.hover .cur-ring::before { transform: scale(1.55); background: rgba(107,143,255,0.14); }
-#cursor.labelled .cur-ring::before { transform: scale(2.25); background: var(--swirl); border-color: var(--swirl); }
-#cursor.labelled .cur-dot::before { transform: scale(0); }
-#cursor.down .cur-ring::before { transform: scale(0.8); }
-#cursor.labelled.down .cur-ring::before { transform: scale(2); }
-.cur-label {
-  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(0.6); opacity: 0; white-space: nowrap;
-  font-size: var(--fs-micro); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink);
-  transition: opacity 0.2s, transform 0.3s cubic-bezier(.2,.8,.2,1);
-}
-#cursor.labelled .cur-label { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
 /* ── SMALL WORKS — pieces without a case study, full colour at their real shapes (small-works.js) ── */
 .small-works { margin-top: var(--xxl); max-width: 1900px; }
 .small-works[hidden] { display: none; }
@@ -659,6 +634,6 @@ body.sw-open #nav, body.sw-open #logo { opacity: 0; visibility: hidden; }
   .sw-prev, .sw-next { top: auto; bottom: var(--gutter); margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sw-item img, .sw-stage img, .cur-ring::before, .cur-dot::before, .cur-label { transition: none; }
+  .sw-item img, .sw-stage img { transition: none; }
   .sw-stage img { transform: none; }
 }

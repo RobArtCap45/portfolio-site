@@ -133,7 +133,7 @@ window.PROJECTS = [
     ],
   },
   {
-    title: 'MAGIC Spell Studios', cat: 'Web & Graphic — Studio work', img: 'magic/home-hero.webp',
+    title: 'MAGIC Spell Studios', cat: 'Web & Graphic — Studio work', img: 'magic/poster.webp',
     cover: { src: 'magic/home-hero.webp', w: 1440, h: 943, caption: 'The redesigned homepage: “We learn by making things.”' },
     summary: "Web designer at RIT's MAGIC Spell Studios, leading the design and website team: a redesign of the studio's website, plus the graphics for the MAGIC Maker program and ROC Game Fest 2026.",
     facts: [
@@ -533,7 +533,7 @@ window.PROJECTS = [
     ],
   },
   {
-    title: 'Special Olympics NY', cat: 'Web — Nonprofit website', img: 'special-olympics/champions-top.webp',
+    title: 'Special Olympics NY', cat: 'Web — Nonprofit website', img: 'special-olympics/poster.webp',
     cover: { src: 'special-olympics/champions-top.webp', w: 1440, h: 985, caption: 'The home page opens on the people it is for.' },
     summary: "A website for Special Olympics New York: a home page that brings in athletes, coaches and volunteers, and a page that takes a new coach from “why” to signed up.",
     facts: [

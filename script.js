@@ -834,7 +834,8 @@
     const open = () => openCase(i);
     card.addEventListener('click', open);
     card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-    card.dataset.cursor = 'Open';   // the cursor ring shows it (motion.js)
+    card.addEventListener('pointerenter', () => { tagEl.textContent = `Open ${pad3(i + 1)} ↗`; tagEl.classList.add('on'); });
+    card.addEventListener('pointerleave', () => tagEl.classList.remove('on'));
   });
   // posters and section headers step in as they scroll into view; a row's posters one after another
   if (window.motion) {
