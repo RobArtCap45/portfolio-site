@@ -133,6 +133,93 @@ window.PROJECTS = [
     ],
   },
   {
+    title: 'MAGIC Spell Studios', cat: 'Web & Graphic — Studio work', img: 'magic/home-hero.webp',
+    cover: { src: 'magic/home-hero.webp', w: 1440, h: 943, caption: 'The redesigned homepage: “We learn by making things.”' },
+    summary: "Web designer at RIT's MAGIC Spell Studios: a redesign of the studio's website, plus the graphics for the MAGIC Maker program and ROC Game Fest 2026.",
+    facts: [
+      ['Role', 'Web Designer'],
+      ['Studio', 'MAGIC Spell Studios, RIT'],
+      ['When', '2026'],
+      ['Work', 'Website redesign, MAGIC Maker graphics, ROC Game Fest 2026'],
+    ],
+    sections: [
+      {
+        title: 'The Brief',
+        take: "Rebuild the studio's website and move it off RIT's .edu pages onto its own domain, magicspellstudios.com.",
+        body: ["The work ran on a six-phase summer roadmap: discovery, strategy and site architecture, wireframes, visual design, development, then QA and launch, with weekly marketing meetings along the way."],
+      },
+      {
+        title: 'Discovery',
+        take: "The old site undersold the studio: it needed to say what MAGIC is, show its personality, and put recent projects up front.",
+        body: ["I critiqued the current site and compared it with studios and schools like 2K Games, Rockstar Games and DigiPen, plus Wizards of the Coast and Dungeons & Dragons for motion. The critique came down to four fixes: explain MAGIC on the landing page, express the brand, make recent projects more prominent, and reorganise text and images so they flow."],
+        cols: 2,
+        images: [
+          { src: 'magic/deck-critique.webp', w: 1920, h: 1080, caption: 'Discovery deck: critique of the current site.' },
+          { src: 'magic/deck-compare.webp', w: 1920, h: 1080, caption: 'Discovery deck: comparative analysis.' },
+        ],
+      },
+      {
+        title: 'The Homepage',
+        take: "Student work comes first: featured projects right under the headline, then services, the portfolio and the teams.",
+        body: ["The page opens on the studio's motto over the building, then moves straight to Featured Works like Potted Pets and Raw Metal, Studio Services, the full portfolio and a carousel of the teams behind it. It ends with a contact form that asks what you want to make, book or find out."],
+        cols: 2,
+        images: [
+          { src: 'magic/home-featured.webp', w: 1440, h: 1422, caption: 'Featured Works and Studio Services.' },
+          { src: 'magic/home-portfolio.webp', w: 1440, h: 1786, caption: 'Our Portfolio and Meet Our Teams.' },
+        ],
+      },
+      {
+        title: 'Five Pillars',
+        take: "Each part of the studio gets its own colour: Media, Arts, Games, Interaction and Creativity.",
+        body: ["The dark site breaks into five bold colour blocks, orange, purple, lime, navy and teal, each with a short description and real work from that area, so a visitor can find their way in by what they make."],
+        cols: 2,
+        images: [
+          { src: 'magic/home-pillars-1.webp', w: 1440, h: 1842, caption: 'Media and Arts.' },
+          { src: 'magic/home-pillars-2.webp', w: 1440, h: 2298, caption: 'Games, Interaction and Creativity.' },
+        ],
+      },
+      {
+        title: 'MAGIC Maker Program',
+        take: "One layout for two seasons and every format: purple for fall, green for spring.",
+        body: ["Calls for applications to MAGIC Maker, which funds and supports student digital media projects. Each season comes as a 4:5 social post and a 16:9 screen, with the dates up front and a field of game, film and arcade shapes behind."],
+        cols: 2,
+        images: [
+          { src: 'magic/maker-fall-v.webp', w: 1080, h: 1350, caption: 'Fall, social post.' },
+          { src: 'magic/maker-spring-v.webp', w: 1080, h: 1350, caption: 'Spring, social post.' },
+          { src: 'magic/maker-fall-h.webp', w: 1920, h: 1080, caption: 'Fall, screen.' },
+          { src: 'magic/maker-spring-h.webp', w: 1920, h: 1080, caption: 'Spring, screen.' },
+        ],
+      },
+      {
+        title: 'ROC Game Fest 2026',
+        take: "Pixel type on deep purple, carried across every graphic for the festival.",
+        body: ["ROC Game Fest celebrates games made in Rochester and across New York State. I designed the event graphics: the keynote speaker in vertical and wide formats, the cosplay contest and the make-a-game workshop, the food truck menus, and a thank-you for each sponsor."],
+        images: [
+          { src: 'magic/rgf-keynote-h.webp', w: 2000, h: 1125, caption: 'Keynote speaker, wide format.' },
+          { src: 'magic/rgf-sponsors.webp', w: 2088, h: 323, caption: 'Sponsor thank-yous, one card per sponsor.' },
+        ],
+      },
+      {
+        title: 'Event Graphics',
+        cols: 3,
+        images: [
+          { src: 'magic/rgf-workshop.webp', w: 1281, h: 1600, caption: 'Make a Game workshop.' },
+          { src: 'magic/rgf-cosplay.webp', w: 1281, h: 1600, caption: 'Cosplay contest.' },
+          { src: 'magic/rgf-keynote-v.webp', w: 1281, h: 1600, caption: 'Keynote speaker, vertical.' },
+        ],
+      },
+      {
+        title: 'Food Truck Menus',
+        take: "A teaser to get people to the trucks, then the full menu.",
+        cols: 2,
+        images: [
+          { src: 'magic/rgf-food-1.webp', w: 1280, h: 1600, caption: 'Teaser.' },
+          { src: 'magic/rgf-food-2.webp', w: 1280, h: 1600, caption: 'Full menu.' },
+        ],
+      },
+    ],
+  },
+  {
     title: 'Pizza Wizard', cat: 'UX/UI — Ordering kiosk', img: 'pw-logo.webp', fit: 'contain',
     bg: 'pw-bg.webp',   // brand pattern behind the logo in the case study
     summary: "A self-serve ordering kiosk for a pizza brand, from a usability audit of a real kiosk through wireframes and a style guide to the final screens.",
@@ -437,6 +524,58 @@ window.PROJECTS = [
         body: [
           "I made a professional UI, built a brand, and iterated a lot, taking in other people's views of my ideas along the way.",
           "Knowing something could be better made the process harder, but it made me think more. It's one of the most thought-out projects I've done, and I'm proud of it.",
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Special Olympics NY', cat: 'Web — Nonprofit website', img: 'special-olympics/champions-top.webp',
+    cover: { src: 'special-olympics/champions-top.webp', w: 1440, h: 985, caption: 'The home page opens on the people it is for.' },
+    summary: "A website for Special Olympics New York: a home page that brings in athletes, coaches and volunteers, and a page that takes a new coach from “why” to signed up.",
+    facts: [
+      ['Course', 'RIT class project'],
+      ['Pages', 'Home (Champions), Coaches'],
+      ['Tools', 'Figma'],
+    ],
+    sections: [
+      {
+        title: 'Lead with People',
+        take: "Each page is named for the people it serves, set huge in red: Champions for the home page, Coaches for coaches.",
+        body: [
+          "I tried Champions, Leaders, Teammates and Friends for the headline before settling on one word per page. Under it, the site says what it's for: every volunteer, every coach and every supporter makes a difference, and you can join through the joy and power of sports.",
+          "Red diagonal bands cut between sections and keep the long pages moving.",
+        ],
+      },
+      {
+        title: 'Home Page',
+        take: "Everything on the home page answers one question: how do I get involved?",
+        items: [
+          ['Mission', "Three ways in: as an athlete, a coach or a volunteer."],
+          ['Sports', "Track and field, aquatics, soccer, gymnastics, bowling and basketball, each with a photo and a link."],
+          ['Events', "Upcoming games with dates, places and how to register."],
+        ],
+        cols: 2,
+        images: [
+          { src: 'special-olympics/champions-mission.webp', w: 1440, h: 746, caption: 'Meet Your Mission.' },
+          { src: 'special-olympics/champions-programs.webp', w: 1440, h: 1349, caption: 'Our Sports Programs.' },
+        ],
+      },
+      {
+        title: 'Coaches Page',
+        take: "Why coach, what you need, how you'll be trained, then a form to start.",
+        body: ["The page walks a would-be coach through it in order, so the requirements and the training are already answered by the time they reach the sign-up form at the bottom."],
+        cols: 2,
+        images: [
+          { src: 'special-olympics/coaches-requirements.webp', w: 1440, h: 898, caption: 'Coach requirements.' },
+          { src: 'special-olympics/coaches-form.webp', w: 1440, h: 1091, caption: 'Ready to get started: the sign-up form.' },
+        ],
+      },
+      {
+        title: 'The Full Pages',
+        cols: 2,
+        images: [
+          { src: 'special-olympics/champions-full.webp', w: 1130, h: 4200, caption: 'Home (Champions), full page.' },
+          { src: 'special-olympics/coaches-full.webp', w: 1097, h: 4200, caption: 'Coaches, full page.' },
         ],
       },
     ],
