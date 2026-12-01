@@ -135,18 +135,22 @@ window.PROJECTS = [
   {
     title: 'MAGIC Spell Studios', cat: 'Web & Graphic — Studio work', img: 'magic/home-hero.webp',
     cover: { src: 'magic/home-hero.webp', w: 1440, h: 943, caption: 'The redesigned homepage: “We learn by making things.”' },
-    summary: "Web designer at RIT's MAGIC Spell Studios: a redesign of the studio's website, plus the graphics for the MAGIC Maker program and ROC Game Fest 2026.",
+    summary: "Web designer at RIT's MAGIC Spell Studios, leading the design and website team: a redesign of the studio's website, plus the graphics for the MAGIC Maker program and ROC Game Fest 2026.",
     facts: [
-      ['Role', 'Web Designer'],
+      ['Role', 'Web Designer, leading the design and website team'],
       ['Studio', 'MAGIC Spell Studios, RIT'],
       ['When', '2026'],
       ['Work', 'Website redesign, MAGIC Maker graphics, ROC Game Fest 2026'],
+      ['Tools', 'Figma, Framer (self-taught)'],
     ],
     sections: [
       {
         title: 'The Brief',
         take: "Rebuild the studio's website and move it off RIT's .edu pages onto its own domain, magicspellstudios.com.",
-        body: ["The work ran on a six-phase summer roadmap: discovery, strategy and site architecture, wireframes, visual design, development, then QA and launch, with weekly marketing meetings along the way."],
+        body: [
+          "I spearheaded the design and website team through it, and taught myself Framer to build the site. Along the way I sat in on the studio's marketing and branding meetings, so the site and the brand moved together.",
+          "The work ran on a six-phase summer roadmap: discovery, strategy and site architecture, wireframes, visual design, development, then QA and launch.",
+        ],
       },
       {
         title: 'Discovery',
@@ -581,32 +585,62 @@ window.PROJECTS = [
     ],
   },
   {
-    title: 'Bacteria Per Pixel', cat: 'Graphic — Image', img: 'bacteria-per-pixel.webp',
-    summary: "Bacteria Per Pixel is a graphic piece built from bacteria.",
+    title: 'Bacteria Per Pixel', cat: 'Generative — Speculative screen', img: 'bacteria-per-pixel.webp',
+    cover: { src: 'bacteria/final-biofilm.webp', w: 900, h: 1600, caption: 'The final render: a biofilm with real bacterial data layered beneath the surface.' },
+    summary: "How many living things does it take to make a screen? A speculative display grown as a biofilm, worked out to roughly 7,170 bacteria per pixel at 300 DPI.",
     facts: [
-      ['Palette', 'Acid green, white and black'],
-      ['Texture', 'A bacterial strain list set as type'],
+      ['Course', 'Interactive 4, RIT — Prof. Mike Minerva'],
+      ['When', 'Fall 2026'],
+      ['Tools', 'Blender, Photoshop'],
+      ['Data', 'BacDive, Leibniz Institute DSMZ'],
     ],
     sections: [
       {
-        title: 'The Piece', layout: 'media-first',
-        images: [{ src: 'bacteria-per-pixel.webp', w: 1125, h: 2000, caption: 'Bacteria Per Pixel, full image.' }],
-        body: [{ ph: 'Concept text: where the idea came from.' }],
+        title: 'Research',
+        take: "A bacterium is 0.5 to 5 µm across. The smallest pixel ever made is about 100 nm.",
+        body: [
+          "Bacteria digest our food, make vitamins and train our immune systems. They sense each other through chemical signals and join together into biofilms, and the ones on your arms keep your skin strong. More than 43,000 have names.",
+          "On the screen side, researchers at ETH Zürich and Huazhong University of Science and Technology have built nano-OLEDs at 84,000 PPI, with pixels around 100 nm: the smallest ever reported.",
+        ],
       },
       {
-        title: 'Form', layout: 'split',
-        body: ["The image is broken into flat acid-green, white, and black shapes."],
-        images: [{ ph: 'Colour / shape breakdown', ratio: '1/1' }],
+        title: 'Ideas', layout: 'split',
+        take: "Ten places a screen could live that isn't a panel.",
+        body: ["A road you read directions off, a cutting board that shows recipes, a humidifier's mist, a flock where every bird is a pixel, a spider web, an egg that reports on its incubation, a vinyl record that plays the concert. It came down to one question: how many living organisms does it take to make one screen?"],
+        images: [{ src: 'bacteria/sketches.webp', w: 1500, h: 2000, caption: 'Sketches.' }],
       },
       {
-        title: 'Type as Texture', cols: 2,
-        body: ["Lines from a bacterial strain list, species names and culture-collection numbers, are set through it as texture."],
-        images: [{ ph: 'Detail: strain list type', ratio: '1/1' }, { ph: 'Detail: culture numbers', ratio: '1/1' }],
+        title: 'Iterations',
+        take: "Three looks before the final: two pinks and a deep blue.",
+        cols: 3,
+        images: [
+          { src: 'bacteria/iteration-1.webp', w: 720, h: 1280, caption: 'Pink colony.' },
+          { src: 'bacteria/iteration-2.webp', w: 720, h: 1280, caption: 'Blue.' },
+          { src: 'bacteria/iteration-3.webp', w: 720, h: 1280, caption: 'Pink, with a teal core.' },
+        ],
       },
       {
-        title: 'Process',
-        body: [{ ph: 'Process text: tools, iterations, print or screen output.' }],
-        images: [{ ph: 'Process / iterations', ratio: '16/9' }],
+        title: 'Final',
+        take: "Three renders, each closer in, from the colony's shape down to a single pixel.",
+        items: [
+          ['Biofilm', "Brutalist and raw: fluid forms modelled on the way bacteria merge into one self-organising mass, with fragments of real bacterial data layered underneath."],
+          ['Wet', "Glossy, specular metaballs that read as living tissue. The data is pushed further back, so the form leads."],
+          ['Pixel', "Zoomed to one nano-pixel, where the shape gives way to raw data: about 7,170 bacteria make up a single pixel at 300 DPI."],
+        ],
+        cols: 3,
+        images: [
+          { src: 'bacteria/final-biofilm.webp', w: 900, h: 1600, caption: 'Biofilm.' },
+          { src: 'bacteria/final-wet.webp', w: 900, h: 1600, caption: 'Wet.' },
+          { src: 'bacteria/final-pixel.webp', w: 900, h: 1600, caption: 'Pixel.' },
+        ],
+      },
+      {
+        title: 'Obituary',
+        take: "The screen got an obituary. Baci, born August 26, died September 13, 2026, of carrying a whole pixel its entire life.",
+        body: [
+          "Baci lived on my arm and was survived by two sibling colonies, on my upper back and right hand, and one in my gut. It started as a question of how many organisms make a screen, and ended up a friend.",
+          "Its defining quote: “It's about the shape we make ourselves, and the raw biology that makes us who we are.” The concept survives, if not the object: the idea that a screen might be a population, not a panel, is a resolution nobody's built yet.",
+        ],
       },
     ],
   },

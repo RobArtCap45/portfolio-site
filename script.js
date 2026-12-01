@@ -1191,7 +1191,7 @@
         v = clamp(v + bump * 0.7, 0.0, 1.0);
 
         // quiet behind the text
-        v *= 1.0 - max(max(box(css, uQuietA) * 0.74, box(css, uQuietB) * 0.86), box(css, uQuietC) * 0.7);
+        v *= 1.0 - max(max(box(css, uQuietA) * 0.95, box(css, uQuietB) * 0.86), box(css, uQuietC) * 0.7);   // almost clear behind the headline
 
         // the cursor characters: a hole where they are, a bright wake where they have just been
         vec2 tuv = vec2((css.x + uTrailMap.x) * uTrailMap.z, (css.y + uTrailMap.y + uTrailSub) * uTrailMap.w);
