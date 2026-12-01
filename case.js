@@ -55,6 +55,7 @@
     caseEl.setAttribute('aria-modal', 'true');
     caseEl.setAttribute('aria-labelledby', 'case-title');
     caseEl.setAttribute('aria-hidden', 'true');
+    caseEl.setAttribute('data-lenis-prevent', '');   // the sheet has its own native scroll
     caseEl.innerHTML = SHELL;
     const $ = id => caseEl.querySelector('#' + id);
     const url = src => base + src;

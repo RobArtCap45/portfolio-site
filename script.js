@@ -174,10 +174,10 @@
   let introDone = false;
   function finishIntro() {
     introDone = true;
-    const y = scrollY - innerHeight * 0.9;
     root.style.scrollBehavior = 'auto';
     root.classList.add('intro-done');            // the hero loses its 90vh intro stretch (styles.css)
-    scrollTo(0, Math.max(0, y));
+    if (window.motion) window.motion.shiftScroll(-innerHeight * 0.9);   // keeps a smooth scroll in flight going
+    else scrollTo(0, Math.max(0, scrollY - innerHeight * 0.9));
     root.style.scrollBehavior = '';
   }
   function readHeroProgress() {
@@ -216,14 +216,15 @@
     setTimeout(() => {
       if (cancelled || scrollY > 2) return;
       const target = innerHeight * 0.9;   // matches introSpan in readHeroProgress
-      if (REDUCED) { scrollTo(0, target); return; }
+      const setY = y => window.motion ? window.motion.setScroll(y) : scrollTo(0, y);
+      if (REDUCED) { setY(target); return; }
       root.style.scrollBehavior = 'auto';   // we drive every frame ourselves
       const t0 = performance.now(), dur = 1100;
       (function step(now) {
         if (cancelled || introDone) { root.style.scrollBehavior = ''; return; }   // done: finishIntro has moved the page
         const t = Math.min((now - t0) / dur, 1);
         const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // ease in-out cubic
-        scrollTo(0, target * e);
+        setY(target * e);
         if (t < 1) raf = requestAnimationFrame(step);
         else root.style.scrollBehavior = '';
       })(t0);
@@ -833,18 +834,26 @@
     const open = () => openCase(i);
     card.addEventListener('click', open);
     card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-    card.addEventListener('pointerenter', () => { tagEl.textContent = `Open ${pad3(i + 1)} ↗`; tagEl.classList.add('on'); });
-    card.addEventListener('pointerleave', () => tagEl.classList.remove('on'));
+    card.dataset.cursor = 'Open';   // the cursor ring shows it (motion.js)
   });
-  addEventListener('pointermove', e => {
-    tagEl.style.transform = `translate(${e.clientX + 14}px, ${e.clientY + 14}px)`;
-  }, { passive: true });
+  // posters and section headers step in as they scroll into view; a row's posters one after another
+  if (window.motion) {
+    window.motion.reveal(document.querySelectorAll('#work .sec-bar, #work .sec-title, #about .sec-bar, #about .about-text > *'));
+    for (let k = 0; k < cards.length; k += 3) window.motion.reveal(cards.slice(k, k + 3), null, 90);
+  }
 
   // ── CASE STUDY — built by case.js; the circle grows out of the clicked poster ──
   const caseStudy = initCaseStudy({
     projects: PROJECTS, reduced: REDUCED,
     originOf: i => cards[i].querySelector('.card-poster').getBoundingClientRect(),
-    onOpen: () => tagEl.classList.remove('on'),
+    onOpen: () => {
+      tagEl.classList.remove('on');
+      if (!window.motion) return;
+      window.motion.pause();   // the page stays put under the sheet
+      const sheet = document.getElementById('case');
+      window.motion.reveal(sheet.querySelectorAll('.case-sec, #case-next'), sheet);
+    },
+    onClose: () => { if (window.motion) window.motion.resume(); },
   });
   const openCase = i => caseStudy.open(i);
 
@@ -1280,14 +1289,12 @@
     }
 
     let running = false, visible = false, last = 0, clock = REDUCED ? 8 : Math.random() * 40;
-    let footerShowing = false;
     function draw(now) {
       if (!W || !H) return;
       const r0 = cv.getBoundingClientRect();
       // only the band that's on screen (plus a margin for scrolling) is worth the GPU's time
       const y0 = Math.max(0, -r0.top - 300), y1 = Math.min(H, innerHeight - r0.top + 300);
       if (y1 <= y0) return;
-      footerShowing = r0.top + seam < innerHeight;
       gl.enable(gl.SCISSOR_TEST);
       gl.scissor(0, Math.floor((H - y1) * dpr), cv.width, Math.ceil((y1 - y0) * dpr));
       if (now - quietAt > 600) { measure(r0); quietAt = now; }
@@ -1332,7 +1339,7 @@
     function frame(now) {
       if (!running) return;
       requestAnimationFrame(frame);
-      if (now - last < 1000 / (footerShowing ? 60 : 30) - 3) return;   // 60fps in the footer, 30 while it's only About's faint version
+      if (now - last < 1000 / 60 - 3) return;   // 60fps
       clock += Math.min((now - last) / 1000, 0.05); last = now;
       draw(now);
     }
@@ -1497,7 +1504,7 @@
   let lastLoop = 0;
   (function loop(t) {
     requestAnimationFrame(loop);
-    if (t - lastLoop < 1000 / 30 - 2) return;
+    if (t - lastLoop < 1000 / 60 - 2) return;   // 60fps, so the trail keeps up with the cursor
     lastLoop = t;
     heroPix.draw(t);
     if (contactPix) contactPix.draw(t);   // only when the live contact field couldn't start
@@ -1794,7 +1801,7 @@
       ctx.globalAlpha = 1;
     }
     function loop(now) {
-      if (visible && !REDUCED && now - last > 33) { last = now; draw(now); }
+      if (visible && !REDUCED && now - last > 15) { last = now; draw(now); }
       requestAnimationFrame(loop);
     }
     const onMove = e => {
