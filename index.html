@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201c">
+  <link rel="stylesheet" href="styles.css?v=20261201d">
 </head>
 <body>
   <div id="grain" aria-hidden="true"></div>
@@ -59,11 +59,6 @@
             <p class="intro"><span class="intro-title">User Experience and Interactive Designer</span></p>
             <h1 class="display">Robe<span class="k-rt">r</span>t<br>Cap<span class="k-ro">r</span>on</h1>
           </div>
-          <div class="hero-read micro">
-            <div class="pct num" id="pct">(000)</div>
-            <div>↓ Scroll to dissolve</div>
-            <div class="track"><div class="fill" id="pct-fill"></div></div>
-          </div>
         </div>
       </div>
     </div>
@@ -79,7 +74,7 @@
     <!-- smaller pieces without a case study (small-works.js, list in projects.js) -->
     <div class="small-works" id="small-works">
       <div class="sec-bar micro"><span class="num">01.2</span><span>Small Works</span><span class="num muted" id="sw-count"></span></div>
-      <div class="sw-grid" id="sw-grid"></div>
+      <ol class="sw-list" id="sw-grid"></ol>
     </div>
   </section>
 
@@ -129,11 +124,11 @@
   <!-- pixel cursor trail, page-wide -->
   <canvas id="hero-pix" aria-hidden="true"></canvas>
 
-  <script src="projects.js?v=20261201h"></script>
+  <script src="projects.js?v=20261201i"></script>
   <script src="case.js?v=20261201"></script>
   <script src="vendor/lenis.min.js?v=1.1.20"></script>
   <script src="motion.js?v=20261201b"></script>
-  <script src="script.js?v=20261201c"></script>
-  <script src="small-works.js?v=20261201b"></script>
+  <script src="script.js?v=20261201d"></script>
+  <script src="small-works.js?v=20261201c"></script>
 </body>
 </html>

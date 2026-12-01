@@ -726,11 +726,11 @@ window.PROJECTS = [
   },
 ];
 
-// Small works: pieces without a case study. One line each: title, year, tools, a one-line note,
-// the image and its size. Leave year or tools out and they simply don't show.
+// Small works: pieces without a case study. One line each: title, kind (3D render, poster…), year,
+// tools, a one-line note, the image and its size. Leave any of them out and it simply doesn't show.
 window.SMALL_WORKS = [
-  { title: 'Night Garden', src: 'small-works/night-garden.webp', w: 2000, h: 2000,
+  { title: 'Night Garden', kind: '3D render', src: 'small-works/night-garden.webp', w: 2000, h: 2000,
     note: 'A night-time garden diorama: torii gate, arched bridge, lanterns and two cherry trees, seen from four angles.' },
-  { title: 'Imagine RIT 2025', year: '2025', src: 'small-works/imagine-rit-2025.webp', w: 1444, h: 2000,
+  { title: 'Imagine RIT 2025', kind: 'Poster', year: '2025', src: 'small-works/imagine-rit-2025.webp', w: 1444, h: 2000,
     note: 'Poster for Imagine RIT, April 26, 2025: “Time of impact,” the view from a cockpit as Earth comes into range, with Rochester on the console.' },
 ];

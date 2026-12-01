@@ -162,8 +162,6 @@
   // ══════════════════════════════════════════════════════════════
   const hero = document.getElementById('hero');
   const blobCv = document.getElementById('blob');
-  const pctEl = document.getElementById('pct');
-  const pctFill = document.getElementById('pct-fill');
   let heroProgress = 0, siteDark = 0;   // siteDark: 0 = paper, 1 = black, across the whole page
   let introP = 0;                        // 0 = just the big blob, 1 = normal size with the UI in
   const root = document.documentElement;
@@ -197,8 +195,6 @@
     siteDark = smooth(darkStart, darkStart + innerHeight * 0.7, scrollY);
     root.style.setProperty('--bg', `rgb(${PAPER.map((c, k) => lerp(c, INK[k], siteDark) | 0)})`);
     root.classList.toggle('dark', siteDark > 0.5);
-    pctEl.textContent = `(${pad3(Math.round(heroProgress * 100))})`;
-    pctFill.style.width = `${heroProgress * 100}%`;
   }
   addEventListener('scroll', readHeroProgress, { passive: true });
   addEventListener('resize', readHeroProgress);
@@ -1373,7 +1369,7 @@
     cv.id = 'hero-type'; cv.setAttribute('aria-hidden', 'true');
     pin.appendChild(cv);
     const ctx = cv.getContext('2d');
-    const SEL = '.hero-date > div, .hero-vert-l, .hero-foot .intro, #hero h1, .hero-read .pct, .hero-read > div:nth-child(2)';
+    const SEL = '.hero-date > div, .hero-vert-l, .hero-foot .intro, #hero h1';
     const els = [...hero.querySelectorAll(SEL)].map(el => ({ el, text: null, dots: [], cell: 3, color: '#000', box: null }));
     const range = document.createRange();
     let pinRect = pin.getBoundingClientRect(), dpr = 1, W = 0, H = 0;

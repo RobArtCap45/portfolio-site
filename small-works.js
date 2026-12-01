@@ -1,5 +1,5 @@
-// Robert Capron — Small Works: pieces without a case study, shown in full colour at their real
-// shapes. Click one to see it large with a line about it; arrow keys step through the rest.
+// Robert Capron — Small Works: pieces without a case study, as a numbered index. Hovering a row
+// floats its image beside the pointer; click to see it large with a line about it, arrow keys step through.
 // The list lives in projects.js (window.SMALL_WORKS): adding a piece is one line there.
 (() => {
   const WORKS = window.SMALL_WORKS || [];
@@ -12,27 +12,53 @@
   const count = document.getElementById('sw-count');
   if (count) count.textContent = `(${String(WORKS.length).padStart(2, '0')})`;
 
-  // ── GRID ──
+  // ── LIST — a numbered row per piece; hovering one floats its image beside the pointer ──
+  const pad = n => String(n).padStart(2, '0');
   const items = WORKS.map((w, i) => {
-    const b = make('button', 'sw-item');
+    const li = make('li');
+    const b = make('button', 'sw-row');
     b.type = 'button';
     b.setAttribute('aria-label', `View ${w.title}`);
-    const img = make('img');
-    img.src = w.src; img.alt = w.alt || w.title; img.loading = 'lazy'; img.decoding = 'async';
-    if (w.w && w.h) { img.width = w.w; img.height = w.h; }
-    const cap = make('span', 'sw-cap');
-    cap.append(make('span', 'sw-title', w.title), make('span', 'sw-meta micro', meta(w)));
-    b.append(img, cap);
+    b.append(make('span', 'sw-n micro num', pad(i + 1)), make('span', 'sw-title', w.title),
+             make('span', 'sw-kind micro', w.kind || ''), make('span', 'sw-year micro num', w.year || '—'));
+    const thumb = make('img', 'sw-thumb');   // phones: a small thumbnail at the end of the row
+    thumb.src = w.src; thumb.alt = ''; thumb.loading = 'lazy'; thumb.decoding = 'async';
+    b.appendChild(thumb);
     b.addEventListener('click', () => open(i));
-    const tag = document.getElementById('tag');
-    if (tag) {
-      b.addEventListener('pointerenter', () => { tag.textContent = 'View ↗'; tag.classList.add('on'); });
-      b.addEventListener('pointerleave', () => tag.classList.remove('on'));
-    }
-    grid.appendChild(b);
-    return b;
+    li.appendChild(b); grid.appendChild(li);
+    return li;
   });
-  if (window.motion) window.motion.reveal(items, null, 70);
+  if (window.motion) window.motion.reveal(items, null, 60);
+
+  // the floating preview: eased toward the pointer, only while a row is hovered (mouse only)
+  const peek = make('div', 'sw-peek');
+  peek.setAttribute('aria-hidden', 'true');
+  const peekImg = make('img'); peekImg.alt = ''; peek.appendChild(peekImg);
+  document.body.appendChild(peek);
+  WORKS.forEach(w => { const im = new Image(); im.decoding = 'async'; im.loading = 'lazy'; im.src = w.src; });   // warm the cache
+  const pt = { x: 0, y: 0 }, at = { x: 0, y: 0 };
+  let peeking = false, raf = 0, lastT = 0;
+  function follow(t) {
+    const dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
+    const k = REDUCED ? 1 : 1 - Math.pow(0.0005, dt);
+    at.x += (pt.x - at.x) * k; at.y += (pt.y - at.y) * k;
+    const h = peek.offsetHeight || 0;
+    peek.style.transform = `translate3d(${at.x + 32}px, ${Math.min(at.y - h / 2, innerHeight - h - 16)}px, 0) rotate(-3deg)`;
+    raf = peeking || Math.abs(pt.x - at.x) + Math.abs(pt.y - at.y) > 0.5 ? requestAnimationFrame(follow) : 0;
+  }
+  grid.querySelectorAll('.sw-row').forEach((b, i) => {
+    b.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse') return;
+      const w = WORKS[i];
+      peekImg.src = w.src;
+      if (w.w && w.h) peek.style.aspectRatio = `${w.w} / ${w.h}`;
+      if (!peeking) { at.x = pt.x = e.clientX; at.y = pt.y = e.clientY; }
+      peeking = true; peek.classList.add('on');
+      if (!raf) { lastT = 0; raf = requestAnimationFrame(follow); }
+    });
+    b.addEventListener('pointerleave', () => { peeking = false; peek.classList.remove('on'); });
+  });
+  addEventListener('pointermove', e => { pt.x = e.clientX; pt.y = e.clientY; }, { passive: true });
 
   // ── LIGHTBOX ──
   const box = make('div', 'sw-box');
@@ -73,7 +99,7 @@
   }
   function open(i) {
     lastFocus = document.activeElement;
-    const tag = document.getElementById('tag'); if (tag) tag.classList.remove('on');
+    peeking = false; peek.classList.remove('on');
     show(i);
     box.setAttribute('aria-hidden', 'false');
     box.classList.add('open');
