@@ -891,6 +891,8 @@ function drawLiquid(w, h, t) {
 const PEOPLE = [], ROOM_MAX = 30;
 // first names from the NMDE 404 class (Robert's classmates); each simulated person gets one at random
 const FAVORITE_NAMES = ['Evan', 'Adam', 'Erick', 'Mike', 'Hani'];
+// each load, 4 of the 5 favourites (picked at random) are in the room; the rest are classmates
+const FAVORITES_TODAY = [...FAVORITE_NAMES].sort(() => Math.random() - 0.5).slice(0, 4);
 const NAMES = [...FAVORITE_NAMES, 'Jayden', 'Bella', 'Enzo', 'Kate', 'Sadie', 'Devin', 'Lily', 'Cailin', 'Dina', 'Addison', 'Rafael',
   'Sofia', 'Sharon'];
 const TRAIL_BUDGET = 5000;                                   // points of drawing shared by everyone else, so a full class stays smooth
@@ -900,8 +902,9 @@ function addPerson() {
   const free = LIQ_COLORS.filter(c => !taken.has(c.name));   // everyone gets their own colour until all 24 are taken
   const col = free.length ? free[Math.floor(Math.random() * free.length)] : LIQ_COLORS[Math.floor(Math.random() * LIQ_COLORS.length)];
   const names = NAMES.filter(n => !PEOPLE.some(p => p.name === n));
-  // the favourites (Evan, Adam, Erick, Mike, Hani) always come in first, so they're there on every load
-  const favs = names.filter(n => FAVORITE_NAMES.includes(n)), pool = favs.length ? favs : names;
+  // today's 4 favourites come in first; after them, only classmates (so the 5th favourite sits this load out)
+  const favs = names.filter(n => FAVORITES_TODAY.includes(n)), mates = names.filter(n => !FAVORITE_NAMES.includes(n));
+  const pool = favs.length ? favs : mates.length ? mates : names;
   const name = pool.length ? pool[Math.floor(Math.random() * pool.length)] : 'Guest ' + (PEOPLE.length + 1);
   let e; do { e = Math.floor(Math.random() * 24); } while (e >> 2 === PEN.a >> 2);   // start on a different frame
   const pl = { name, color: col.rgb, colorName: col.name, brush: (brush + PEOPLE.length + 1) % BRUSHES.length, inst: SND.pickInst(),
