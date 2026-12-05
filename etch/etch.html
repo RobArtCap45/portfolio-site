@@ -265,7 +265,7 @@ const main = LAYERS[1].el, mctx = LAYERS[1].ctx;
 function resize() {
   const d = window.devicePixelRatio || 1;
   for (const l of LAYERS) {
-    const k = Math.min(d, EMBED ? 1 : 1.5) * l.res;   // EMBED: 1x is plenty behind the page, and far cheaper l.el.width = innerWidth * k; l.el.height = innerHeight * k; l.k = k;
+    const k = Math.min(d, EMBED ? 1 : 1.5) * l.res; l.el.width = innerWidth * k; l.el.height = innerHeight * k; l.k = k;   // EMBED: 1x density is plenty behind the page
     if (l.buf) { l.buf.width = l.el.width; l.buf.height = l.el.height; }
     l.ctx.setTransform(k, 0, 0, k, 0, 0);
   }
