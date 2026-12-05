@@ -265,7 +265,7 @@ const main = LAYERS[1].el, mctx = LAYERS[1].ctx;
 function resize() {
   const d = window.devicePixelRatio || 1;
   for (const l of LAYERS) {
-    const k = Math.min(d, 1.5) * l.res; l.el.width = innerWidth * k; l.el.height = innerHeight * k; l.k = k;
+    const k = Math.min(d, EMBED ? 1 : 1.5) * l.res;   // EMBED: 1x is plenty behind the page, and far cheaper l.el.width = innerWidth * k; l.el.height = innerHeight * k; l.k = k;
     if (l.buf) { l.buf.width = l.el.width; l.buf.height = l.el.height; }
     l.ctx.setTransform(k, 0, 0, k, 0, 0);
   }
@@ -862,9 +862,10 @@ function drawLiquid(w, h, t) {
         ctx.fillStyle = `rgb(${B.a[o + 3] * 90 | 0},${B.a[o + 4] * 90 | 0},${B.a[o + 5] * 90 | 0})`; ctx.beginPath(); ctx.arc(B.a[o], B.a[o + 1], r, 0, 7); ctx.fill(); }
       return;
     }
-    const lr = li === 1 ? 0.7 : 0.3;                         // the liquid in focus at 0.7 resolution, soft layers at 0.3
+    const lr = li === 1 ? (EMBED ? 0.5 : 0.7) : (EMBED ? 0.22 : 0.3);   // in focus 0.7, soft layers 0.3 (EMBED: lower, it sits behind the page)
     const W = Math.max(1, Math.round(w * lr)), H = Math.max(1, Math.round(h * lr));
-    sizeGL(Math.max(GLQ.w, Math.round(w * 0.7)), Math.max(GLQ.h, Math.round(h * 0.7)));   // one buffer, used corner-first
+    const LR = EMBED ? 0.5 : 0.7;
+    sizeGL(Math.max(GLQ.w, Math.round(w * LR)), Math.max(GLQ.h, Math.round(h * LR)));   // one buffer, used corner-first
     gl.bindFramebuffer(gl.FRAMEBUFFER, GLQ.fbo); gl.viewport(0, 0, W, H);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);

@@ -178,6 +178,7 @@
     else scrollTo(0, Math.max(0, scrollY - innerHeight * 0.9));
     root.style.scrollBehavior = '';
   }
+  let lastUiIn = '', lastBg = '';
   function readHeroProgress() {
     if (!introDone && -hero.getBoundingClientRect().top >= innerHeight * 0.9) finishIntro();
     const r = hero.getBoundingClientRect();
@@ -185,15 +186,16 @@
     introP = introDone ? 1 : clamp(scrolled / introSpan, 0, 1);
     const span = r.height - innerHeight - introSpan;
     heroProgress = span > 0 ? clamp((scrolled - introSpan) / span, 0, 1) : 0;
-    const uiIn = smooth(0.55, 1, introP);
-    root.style.setProperty('--ui-in', uiIn.toFixed(3));
+    const uiIn = smooth(0.55, 1, introP), uiStr = uiIn.toFixed(3);
+    if (uiStr !== lastUiIn) { root.style.setProperty('--ui-in', uiStr); lastUiIn = uiStr; }
     root.classList.toggle('intro', uiIn < 0.5);
     // stay paper through the hero and the work wall, then go dark quickly
     // once the wall's bottom edge rises past three-quarters of the screen
     const work = document.getElementById('work');
     const darkStart = work.offsetTop + work.offsetHeight - innerHeight * 0.75;
     siteDark = smooth(darkStart, darkStart + innerHeight * 0.7, scrollY);
-    root.style.setProperty('--bg', `rgb(${PAPER.map((c, k) => lerp(c, INK[k], siteDark) | 0)})`);
+    const bg = `rgb(${PAPER.map((c, k) => lerp(c, INK[k], siteDark) | 0)})`;
+    if (bg !== lastBg) { root.style.setProperty('--bg', bg); lastBg = bg; }
     root.classList.toggle('dark', siteDark > 0.5);
   }
   addEventListener('scroll', readHeroProgress, { passive: true });
@@ -611,19 +613,22 @@
     const workTitle = document.querySelector('#work .sec-title');
     let shown = 0, ready = false;   // the Etch stays invisible until its page has loaded, then fades in
     fr.addEventListener('load', () => { sentZoom = -1; sentPause = null; ready = true; });   // resend both once it's listening
+    let lastTf = '', lastOp = '';
     (function follow() {
+      const titleTop = workTitle.getBoundingClientRect().top;   // read before any style writes this frame
       const settle = smooth(0, 1, introP), dive = smooth(0, 1, heroProgress);
       const scale = lerp(wide.matches ? 1.6 : 1.3, wide.matches ? 1.18 : 1.05, settle);
       // % of the hero: over to the right of the name, and it stays there while the camera zooms in
       const shift = wide.matches ? 17 * settle : 0;
-      fr.style.transform = `translateX(${shift}%) scale(${scale})`;
+      const tf = `translateX(${shift.toFixed(2)}%) scale(${scale.toFixed(4)})`;
+      if (tf !== lastTf) { fr.style.transform = tf; lastTf = tf; }
       const zoom = +lerp(1, 1.6, dive * dive).toFixed(3);  // eases in; at 100% the camera is about halfway in, still outside the shape
       if (zoom !== sentZoom && fr.contentWindow) { fr.contentWindow.postMessage({ etchZoom: zoom }, location.origin); sentZoom = zoom; }
       // bleed into the work wall, fading out as its title climbs from the bottom of the screen to the top quarter
-      const titleTop = workTitle.getBoundingClientRect().top;
       const fade = smooth(innerHeight * 0.25, innerHeight * 0.95, titleTop);
       shown = ready ? Math.min(1, shown + (REDUCED ? 1 : 0.06)) : 0;
-      fr.style.opacity = (fade * shown).toFixed(3);
+      const op = (fade * shown).toFixed(3);
+      if (op !== lastOp) { fr.style.opacity = op; lastOp = op; }
       const hidden = fade < 0.01;
       if (hidden !== sentPause && fr.contentWindow) {   // stop drawing while it can't be seen
         fr.style.visibility = hidden ? 'hidden' : '';
@@ -1030,7 +1035,8 @@
       this.last = now;
       const { ctx, cell: PC, cols, rows, field, glow } = this;
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      ctx.clearRect(0, 0, this.w, this.h);
+      if (this.drew !== false) ctx.clearRect(0, 0, this.w, this.h);   // skip when it's already blank
+      this.drew = false;
       const rgb = this.opts.color, fg = rgb.join(',');
       const k = stageK(), sq = stageSq();
 
@@ -1082,6 +1088,7 @@
       m.moved = false;
 
       // slabs: soft pills at the top, squaring off with the pixels
+      if (this.slabs.length) this.drew = true;
       ctx.fillStyle = `rgba(${fg},0.9)`;
       for (const [sx, sy, sw, sh] of this.slabs) {
         ctx.beginPath();
@@ -1102,6 +1109,7 @@
 
       // the cursor trail skips the liquid look: at low dissolve it melted recent trail cells
       // into one solid blob (the hero's glass already covers that stage)
+      this.drew = true;
       if (k < 1 && !this.opts.trailAfterLiquid) this.drawLiquid(energy, 1 - k, rgb);
       if (k <= 0) return;
 
@@ -1163,13 +1171,17 @@
     try { gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); } catch (err) { gl = null; }
     if (!gl) { fallback(false); return; }
 
-    const FRAG = `
+    // Two passes. The noise only depends on which halftone cell a pixel is in, so pass 1 works out
+    // each cell's value once into a tiny texture (one texel per cell), and pass 2 just prints the
+    // dot or square for every pixel. Same picture as one pass, a small fraction of the GPU work.
+    const HEAD = `
       precision highp float;
       uniform vec2  uRes;
-      uniform float uTime, uDpr, uCell, uView, uEnergy, uScale, uWarp, uLo, uHi, uTrailSub, uTrailOn;
-      uniform float uSeam;                // where About ends and Contact starts, CSS px from the canvas top
+      uniform float uDpr, uCell, uSeam;   // uSeam: where About ends and Contact starts, CSS px from the canvas top
+    `;
+    const FRAG_V = HEAD + `
+      uniform float uTime, uView, uEnergy, uScale, uWarp, uLo, uHi, uTrailSub, uTrailOn;
       uniform vec2  uPtr, uOff;
-      uniform vec3  uA;                   // the one colour everything prints in
       uniform vec4  uQuietA, uQuietB, uQuietC;   // headline + links, legal line, About text: x, y, w, h in CSS px from the canvas corner
       uniform vec4  uTrailMap;            // canvas corner in the viewport (x, y), 1 / trail grid size (x, y)
       uniform sampler2D uTrail;           // the cursor trail's energy, one texel per 18px cell
@@ -1204,10 +1216,10 @@
         return 1.0 - smoothstep(0.0, 80.0, max(max(d.x, d.y), 0.0));
       }
 
+      // pass 1: one fragment per halftone cell
       void main(){
-        vec2 frag = gl_FragCoord.xy;
         float cell = uCell * uDpr;
-        vec2 c = (floor(frag / cell) + 0.5) * cell;                // this mark's centre
+        vec2 c = gl_FragCoord.xy * cell;                          // this cell's centre, in canvas px
         vec2 css = vec2(c.x, uRes.y - c.y) / uDpr;                 // the same, in CSS px from the top-left
         float yC = (css.y - uSeam) / max(uRes.y / uDpr - uSeam, 1.0);   // below 0 in About, 0 → 1 down the footer
         float k = smoothstep(-0.06, 0.26, yC);                     // 0 = About's quiet version, 1 = the footer at full strength
@@ -1234,8 +1246,24 @@
         float hole = smoothstep(0.07, 0.2, e);
         float wake = smoothstep(0.004, 0.06, e) * (1.0 - hole);
         v = max(v, wake * 0.92) * (1.0 - hole);
+        gl_FragColor = vec4(v, 0.0, 0.0, 1.0);
+      }`;
+    const FRAG_D = HEAD + `
+      uniform vec3  uA;                   // the one colour everything prints in
+      uniform vec2  uGrid;                // the cell texture's size
+      uniform sampler2D uV;               // pass 1's value per cell
 
-        // print it: round dots up top, square pixels lower down
+      // pass 2: print it, round dots up top, square pixels lower down
+      void main(){
+        vec2 frag = gl_FragCoord.xy;
+        float cell = uCell * uDpr;
+        vec2 idx = floor(frag / cell);
+        vec2 c = (idx + 0.5) * cell;                               // this mark's centre
+        vec2 css = vec2(c.x, uRes.y - c.y) / uDpr;
+        float yC = (css.y - uSeam) / max(uRes.y / uDpr - uSeam, 1.0);
+        float k = smoothstep(-0.06, 0.26, yC);
+        float v = texture2D(uV, (idx + 0.5) / uGrid).r;
+
         float sq = smoothstep(0.2, 0.72, yC);
         vec2 o = (frag - c) / cell;
         float r = 0.5 * sqrt(v) * 0.96;
@@ -1243,28 +1271,32 @@
         float aa = 0.75 / cell;
         float a = smoothstep(r + aa, r - aa, dist) * step(0.015, v);
 
-        // one colour throughout: the site's periwinkle, the same as the cursor trail. No second blues,
-        // no highlight under the pointer or in the wake; the marks only swell and part.
+        // one colour throughout: the site's periwinkle, the same as the cursor trail
         vec3 col = uA;
         // faint through About (and easing in from its top edge), full in the footer
         a *= mix(0.2, 0.92, k) * smoothstep(0.03, 0.34, css.y / max(uSeam, 1.0));
         gl_FragColor = vec4(col * a, a);
       }`;
-    const U = {};
+    const U = {}, UD = {};
+    let progV, progD;
     try {
       const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
-      const prog = gl.createProgram();
-      gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }'));
-      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-      gl.useProgram(prog);
+      const vert = sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }');
+      const link = frag => {
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vert); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, frag));
+        gl.bindAttribLocation(prog, 0, 'p');
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+        return prog;
+      };
+      progV = link(FRAG_V); progD = link(FRAG_D);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      const loc = gl.getAttribLocation(prog, 'p');
-      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      ['uRes', 'uTime', 'uDpr', 'uCell', 'uView', 'uEnergy', 'uScale', 'uWarp', 'uLo', 'uHi', 'uTrailSub', 'uTrailOn', 'uPtr', 'uOff', 'uA', 'uQuietA', 'uQuietB', 'uQuietC', 'uSeam', 'uTrailMap', 'uTrail']
-        .forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      ['uRes', 'uTime', 'uDpr', 'uCell', 'uView', 'uEnergy', 'uScale', 'uWarp', 'uLo', 'uHi', 'uTrailSub', 'uTrailOn', 'uPtr', 'uOff', 'uQuietA', 'uQuietB', 'uQuietC', 'uSeam', 'uTrailMap', 'uTrail']
+        .forEach(n => { U[n] = gl.getUniformLocation(progV, n); });
+      ['uRes', 'uDpr', 'uCell', 'uSeam', 'uA', 'uGrid', 'uV'].forEach(n => { UD[n] = gl.getUniformLocation(progD, n); });
     } catch (err) { console.error(err); fallback(true); return; }
     liveContact = true;
     // out of Contact and onto the page itself, behind both sections (like the cursor trail's layer)
@@ -1281,6 +1313,24 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 1, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, new Uint8Array([0]));
+    // pass 1's target: one texel per halftone cell
+    const cellTex = gl.createTexture(), cellFbo = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, cellTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    let GW = 0, GH = 0;
+    function sizeCells(cellPx) {
+      const gw = Math.max(1, Math.ceil(cv.width / cellPx)), gh = Math.max(1, Math.ceil(cv.height / cellPx));
+      if (gw === GW && gh === GH) return;
+      GW = gw; GH = gh;
+      gl.bindTexture(gl.TEXTURE_2D, cellTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GW, GH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, cellFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, cellTex, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
     let trailBuf = null;
 
     // this visit's layout of the field
@@ -1297,7 +1347,7 @@
       const w = document.documentElement.clientWidth, h = seam + contact.offsetHeight;
       if (!w || !h) return;
       const top = Math.round(about.getBoundingClientRect().top + scrollY);
-      const d = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(6e6 / (w * h)));   // at most ~6 megapixels however tall the two sections get
+      const d = Math.min(1, Math.sqrt(6e6 / (w * h)));   // 1x (halftone dots don't need retina), at most ~6 megapixels
       if (w === W && h === H && d === dpr && cv.style.top === top + 'px') return;
       W = w; H = h; dpr = d;
       cv.style.top = top + 'px'; cv.style.height = H + 'px';
@@ -1319,23 +1369,25 @@
       if (!W || !H) return;
       const r0 = cv.getBoundingClientRect();
       // only the band that's on screen (plus a margin for scrolling) is worth the GPU's time
-      const y0 = Math.max(0, -r0.top - 300), y1 = Math.min(H, innerHeight - r0.top + 300);
+      const y0 = Math.max(0, -r0.top - 160), y1 = Math.min(H, innerHeight - r0.top + 160);
       if (y1 <= y0) return;
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(0, Math.floor((H - y1) * dpr), cv.width, Math.ceil((y1 - y0) * dpr));
       if (now - quietAt > 600) { measure(r0); quietAt = now; }
       const inside = ptr.x >= r0.left && ptr.x <= r0.right && ptr.y >= r0.top && ptr.y <= r0.bottom;
       const moving = now - ptr.at < 1400;
       ptr.energy += ((inside ? (moving ? 1 : 0.2) : 0) - ptr.energy) * (REDUCED ? 1 : 0.08);
+      const cellCss = W < 720 ? 11 : 13;
+      sizeCells(cellCss * dpr);
 
+      // pass 1: each cell's value, into the small texture
+      gl.useProgram(progV);
       // the trail's energy grid, as it stands this frame
       const f = heroPix.field;
       let trailOn = 0;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, trailTex);
       if (f && heroPix.cols) {
         if (!trailBuf || trailBuf.length !== f.length) trailBuf = new Uint8Array(f.length);
         for (let i = 0; i < f.length; i++) trailBuf[i] = f[i] >= 1 ? 255 : f[i] * 255;
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, trailTex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, heroPix.cols, heroPix.rows, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, trailBuf);
         gl.uniform4f(U.uTrailMap, r0.left, r0.top, 1 / (heroPix.cols * heroPix.cell), 1 / (heroPix.rows * heroPix.cell));
         gl.uniform1f(U.uTrailSub, heroPix.sub || 0);
@@ -1346,18 +1398,37 @@
       gl.uniform2f(U.uRes, cv.width, cv.height);
       gl.uniform1f(U.uTime, clock);
       gl.uniform1f(U.uDpr, dpr);
-      gl.uniform1f(U.uCell, W < 720 ? 11 : 13);
+      gl.uniform1f(U.uCell, cellCss);
       gl.uniform1f(U.uView, innerHeight * dpr);
       gl.uniform1f(U.uEnergy, ptr.energy);
       gl.uniform1f(U.uScale, F.scale); gl.uniform1f(U.uWarp, F.warp);
       gl.uniform1f(U.uLo, F.lo); gl.uniform1f(U.uHi, F.lo + 0.27);
       gl.uniform2f(U.uOff, F.ox, F.oy);
       gl.uniform2f(U.uPtr, ptr.x - r0.left, ptr.y - r0.top);
-      gl.uniform3f(U.uA, SWIRL[0] / 255, SWIRL[1] / 255, SWIRL[2] / 255);
       gl.uniform4f(U.uQuietA, ...quiet[0]);
       gl.uniform4f(U.uQuietB, ...quiet[1]);
       gl.uniform4f(U.uQuietC, ...quiet[2]);
       gl.uniform1f(U.uSeam, seam);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, cellFbo);
+      gl.viewport(0, 0, GW, GH);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      // pass 2: print every pixel of the band that's on screen
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, Math.floor((H - y1) * dpr), cv.width, Math.ceil((y1 - y0) * dpr));
+      gl.useProgram(progD);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, cellTex);
+      gl.uniform1i(UD.uV, 1);
+      gl.uniform2f(UD.uGrid, GW, GH);
+      gl.uniform2f(UD.uRes, cv.width, cv.height);
+      gl.uniform1f(UD.uDpr, dpr);
+      gl.uniform1f(UD.uCell, cellCss);
+      gl.uniform1f(UD.uSeam, seam);
+      gl.uniform3f(UD.uA, SWIRL[0] / 255, SWIRL[1] / 255, SWIRL[2] / 255);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1365,7 +1436,8 @@
     function frame(now) {
       if (!running) return;
       requestAnimationFrame(frame);
-      if (now - last < 1000 / 60 - 3) return;   // 60fps
+      const fps = now - ptr.at < 1400 ? 60 : 30;   // 60fps while the pointer is moving, 30 while it just drifts
+      if (now - last < 1000 / fps - 3) return;
       clock += Math.min((now - last) / 1000, 0.05); last = now;
       draw(now);
     }
