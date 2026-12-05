@@ -890,7 +890,8 @@ function drawLiquid(w, h, t) {
 // another line now and then. Everything they pour is in their colour and mixes with yours.
 const PEOPLE = [], ROOM_MAX = 30;
 // first names from the NMDE 404 class (Robert's classmates); each simulated person gets one at random
-const NAMES = ['Jayden', 'Bella', 'Enzo', 'Kate', 'Sadie', 'Devin', 'Lily', 'Cailin', 'Dina', 'Addison', 'Rafael',
+const FAVORITE_NAMES = ['Evan', 'Adam', 'Erick', 'Mike'];
+const NAMES = [...FAVORITE_NAMES, 'Jayden', 'Bella', 'Enzo', 'Kate', 'Sadie', 'Devin', 'Lily', 'Cailin', 'Dina', 'Addison', 'Rafael',
   'Sofia', 'Sharon'];
 const TRAIL_BUDGET = 5000;                                   // points of drawing shared by everyone else, so a full class stays smooth
 function addPerson() {
@@ -899,7 +900,10 @@ function addPerson() {
   const free = LIQ_COLORS.filter(c => !taken.has(c.name));   // everyone gets their own colour until all 24 are taken
   const col = free.length ? free[Math.floor(Math.random() * free.length)] : LIQ_COLORS[Math.floor(Math.random() * LIQ_COLORS.length)];
   const names = NAMES.filter(n => !PEOPLE.some(p => p.name === n));
-  const name = names.length ? names[Math.floor(Math.random() * names.length)] : 'Guest ' + (PEOPLE.length + 1);
+  // favourites are three times as likely to be picked (Evan, Adam, Erick, Mike)
+  const weight = n => FAVORITE_NAMES.includes(n) ? 3 : 1;
+  let roll = Math.random() * names.reduce((t, n) => t + weight(n), 0), name = 'Guest ' + (PEOPLE.length + 1);
+  for (const n of names) { roll -= weight(n); if (roll < 0) { name = n; break; } }
   let e; do { e = Math.floor(Math.random() * 24); } while (e >> 2 === PEN.a >> 2);   // start on a different frame
   const pl = { name, color: col.rgb, colorName: col.name, brush: (brush + PEOPLE.length + 1) % BRUSHES.length, inst: SND.pickInst(),
     pen: { a: e, b: (e >> 2) * 4 + (e + 1) % 4, s: Math.random() * CELLS, ang: Math.random() * 6.28, rad: 0.075 },
